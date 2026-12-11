@@ -140,7 +140,7 @@
 
   /* ── Нижнее меню ── */
   nav.tabs{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:rgba(10,10,10,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--hair); padding:6px 6px calc(6px + var(--safe-b)) }
-  nav.tabs .in{ max-width:var(--w); margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr) }
+  nav.tabs .in{ max-width:var(--w); margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr) }
   nav.tabs button{ padding:8px 0 6px; font-size:10.5px; font-weight:600; color:var(--mute); display:grid; justify-items:center; gap:4px; position:relative }
   nav.tabs svg{ width:23px; height:23px }
   nav.tabs button.on{ color:var(--snow) } nav.tabs button.on svg{ color:var(--lime) }
@@ -329,7 +329,6 @@
   <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Сегодня</button>
   <button data-tab="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M8 5h5a5 5 0 0 1 0 10H9"/></svg>Путь</button>
   <button data-tab="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15.5-3.5 1z"/></svg>Полка</button>
-  <button data-tab="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12.5l5 5L20 6.5"/></svg>Проверка</button>
   <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Я</button>
 </div></nav>
 
@@ -358,6 +357,7 @@ C.weeks.forEach(w => {
   NODES.push({ key: w.project.id, kind: 'proj', week: w.n, proj: w.project });
   NODES.push({ key: 'T' + w.n, kind: 'test', week: w.n });
 });
+NODES.push({ key: 'EX', kind: 'exam', week: 4 });
 // Внешность Мини-Влады: [название, корни, волосы, концы, тень] и [название, кожа, румянец]. Первые — как на фото Влады.
 const HAIR = [['Пепельно-русые, как у Влады', '#8E7B63', '#B9A587', '#D9C9A8', '#9A8669'], ['Светлый блонд', '#B59A6E', '#D9C08E', '#EBDDB8', '#C2A877'], ['Русые', '#6E563F', '#94775A', '#B0937A', '#7D6249'], ['Каштановые', '#4E3427', '#7B5442', '#94684F', '#5E3F31'], ['Тёмные', '#1C1714', '#3A2A22', '#4D3A2F', '#24180F'], ['Рыжие', '#7A3322', '#A8502E', '#C46E45', '#8A3F26']];
 const SKIN = [['Светлая, как у Влады', '#F6DAC6', '#EDB4A2'], ['Очень светлая', '#FBE7DA', '#F2C3B4'], ['Смуглая', '#E0AE85', '#CC8D6C'], ['Тёмная', '#B57B56', '#9E6346']];
@@ -380,6 +380,7 @@ const ICON = {
   ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
   task: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>',
   proj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 13h18M10 13v3h4v-3M5 9V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg>',
+  exam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>',
   test: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -387,10 +388,40 @@ const ICON = {
   gem: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>'
 };
 
+/* ═════════════ Вопросы и тесты ═════════════ */
+// Пул вопросов дня: квиз + «проверь себя» и «вставь пропуск» из теории и ИИ-лаборатории
+function dayQs(id){
+  const d = DAY[id]; if (!d || !d.c) return [];
+  const out = d.c.quiz.map((q, i) => Object.assign({ qid: id + ':q' + i }, q));
+  [['th', d.c.theory.blocks], ['ai', d.c.ai.blocks]].forEach(([k, bl]) => bl.forEach((b, i) => {
+    if (b.t === 'check' || b.t === 'fill') out.push({ qid: id + ':' + k + i, q: b.q, x: b.t === 'fill' ? b.x : null, a: b.a, c: b.c, why: b.why });
+  }));
+  return out;
+}
+const QBY = {}; Object.keys(DAY).forEach(id => dayQs(id).forEach(q => QBY[q.qid] = q));
+const DAY_PASS = 70, TEST_PASS = 80, TEST_N = 15, EXAM_N = 30;
+// Тест дня: сначала вопросы на понимание, вопрос «по порядку» — последним
+const dayTest = id => { const all = dayQs(id); return shuffle(all.filter(q => q.type !== 'order')).concat(all.filter(q => q.type === 'order')); };
+const weekPool = w => C.weeks[w - 1].days.flatMap(d => dayQs(d.id));
+function testQuestions(w){ return shuffle(weekPool(w)).slice(0, TEST_N); }
+function examQuestions(){
+  // поровну из каждой недели, плюс вопросы из «работы над ошибками»
+  const per = Math.floor(EXAM_N / 4); let qs = [];
+  C.weeks.forEach(w => qs = qs.concat(shuffle(weekPool(w.n)).slice(0, per)));
+  const extra = shuffle(Object.values(QBY).filter(q => !qs.includes(q))).slice(0, EXAM_N - qs.length);
+  return shuffle(qs.concat(extra));
+}
+function warmQuestions(){
+  const miss = (S.miss || []).map(k => QBY[k]).filter(q => q && q.type !== 'order');
+  const seen = Object.keys(DAY).filter(id => S.prog[id] && S.prog[id].qz);
+  const pool = (seen.length ? seen : ['D1']).map(id => DAY[id]).flatMap(d => dayQs(d.id)).map(q => QBY[q.qid]).filter(q => q.type !== 'order' && !(S.miss || []).includes(q.qid));
+  return shuffle(miss).slice(0, 2).concat(shuffle(pool)).slice(0, 5);
+}
+
 /* ═════════════ Состояние ═════════════ */
 function load(){
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  return Object.assign({ v: 1, start: today(), xp: 0, freezes: 0, frozen: [], best: 0, freezeAt: 0, days: {}, prog: {}, tests: {}, look: {}, remind: '10:00', hello: false }, s || {});
+  return Object.assign({ v: 2, start: today(), xp: 0, freezes: 0, frozen: [], best: 0, freezeAt: 0, days: {}, prog: {}, tests: {}, miss: [], look: {}, remind: '10:00', hello: false }, s || {});
 }
 let S = load();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -402,11 +433,12 @@ function applyLook(){
   Object.assign(MASCOT_COLORS, { R: h[1], H: h[2], A: h[3], h: h[4], S: k[1], B: k[2] });
 }
 
-const taskStatus = id => { const t = S.prog[id] && S.prog[id].task; if (!t || !t.sub) return null; return t.status || 'review'; };
+const taskDone = id => { const t = S.prog[id] && S.prog[id].task; return !!(t && (t.done || t.sub)); };
 function nodeDone(n){
   if (n.kind === 'test') return !!(S.tests[n.week] && S.tests[n.week].passed);
-  if (n.kind === 'proj') return !!taskStatus(n.key);
-  if (n.kind === 'task') return !!taskStatus(n.day);
+  if (n.kind === 'exam') return !!(S.tests.ex && S.tests.ex.passed);
+  if (n.kind === 'proj') return taskDone(n.key);
+  if (n.kind === 'task') return taskDone(n.day);
   return !!(S.prog[n.day] && S.prog[n.day][n.kind]);
 }
 const unlockedIdx = i => i === 0 || nodeDone(NODES[i - 1]);
@@ -414,9 +446,14 @@ function curIdx(){ const i = NODES.findIndex(n => !nodeDone(n)); return i === -1
 const curNode = () => NODES[curIdx()] || null;
 const curDayId = () => { const n = curNode(); if (!n) return 'D20'; if (n.day) return n.day; const w = C.weeks[n.week - 1]; return w.days[w.days.length - 1].id; };
 const level = () => Math.floor(S.xp / XP_LVL);
-const reviewList = () => [...Object.keys(DAY), ...C.weeks.map(w => w.project.id)].filter(id => taskStatus(id) === 'review');
 const dayNum = id => +id.slice(1);
 function addXP(n){ S.xp += n; }
+function markMiss(q, ok){
+  if (!q.qid) return; S.miss = S.miss || [];
+  const i = S.miss.indexOf(q.qid);
+  if (!ok && i === -1) S.miss.push(q.qid);
+  if (ok && i > -1 && Q && Q.kind === 'warm') S.miss.splice(i, 1);   // ошибка снимается, когда ответила верно на разминке
+}
 
 /* ═════════════ Серия ═════════════ */
 const isFire = d => !!(S.days[d] && (S.days[d].act || S.days[d].warm)) || S.frozen.includes(d);
@@ -442,15 +479,15 @@ function activity(){
 function mascotLine(){
   const n = streak(), t = today(), fire = isFire(t), node = curNode();
   if (!S.hello) return 'Привет, я Мини-Влада. За 4 недели разберёмся, как устроен маркетинг и как заставить ИИ работать на тебя. Начнём с первого шага.';
-  if (!node) return 'Курс пройден. Теперь ты маркетолог, который дружит с ИИ. Горжусь.';
-  if (reviewList().length && !fire) return 'Твоя практика ждёт проверки. А пока можно идти дальше по пути.';
+  if (!node) return 'Курс пройден и экзамен сдан. Теперь ты маркетолог, который дружит с ИИ. Горжусь.';
   if (!fire && n) return `Серия ${n} ${plural(n, 'день', 'дня', 'дней')}. Даже разминка на 3 минуты её сохранит.`;
   if (!fire && isWeekend(t)) return node.kind === 'proj' ? 'Выходной — лучшее время для проекта недели. Или отдохни, серия не сгорит.' : 'Выходной. Отдохни или пройди шаг, если есть настроение.';
-  const d = DAY[curDayId()];
-  const ph = d && d.c && d.c.mascot;
-  if (ph && node.day) return node.kind === 'th' ? ph[0] : node.kind === 'task' ? ph[2] : ph[1];
+  if (node.kind === 'exam') return 'Итоговый экзамен: 30 вопросов по всему курсу. Нужно 80%. Ты к этому шла месяц.';
   if (node.kind === 'proj') return 'Проект недели: соберём всё, что узнали, в одну работу. Без спешки.';
-  if (node.kind === 'test') return 'Контрольная недели. 10 вопросов, нужно 80%. Ты готова.';
+  if (node.kind === 'test') return 'Контрольная недели: 15 вопросов, нужно 80%. Ошибки потом вернутся в разминке.';
+  if (node.kind === 'qz') return 'Тест дня: нужно 70%. Не вышло — перечитай теорию и пересдай, вопросы перемешаются.';
+  const d = DAY[curDayId()], ph = d && d.c && d.c.mascot;
+  if (ph && node.day) return node.kind === 'th' ? ph[0] : node.kind === 'task' ? ph[2] : ph[1];
   return fire ? 'Сегодня ты уже молодец. Продолжим?' : 'Начнём день?';
 }
 
@@ -458,33 +495,33 @@ function mascotLine(){
 let tab = 'today', shelfMode = 'books', shelfQ = '';
 const $app = document.getElementById('app');
 function render(){
-  document.querySelectorAll('nav.tabs button').forEach(b => {
-    b.classList.toggle('on', b.dataset.tab === tab);
-    const old = b.querySelector('.badge'); if (old) old.remove();
-    if (b.dataset.tab === 'check' && reviewList().length) b.insertAdjacentHTML('beforeend', `<span class="badge">${reviewList().length}</span>`);
-  });
-  $app.innerHTML = ({ today: vToday, path: vPath, shelf: vShelf, check: vCheck, me: vMe })[tab]();
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $app.innerHTML = ({ today: vToday, path: vPath, shelf: vShelf, me: vMe })[tab]();
   if (tab === 'path') { const c = document.querySelector('.pnode.cur'); if (c) c.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0); }
   else window.scrollTo(0, 0);
 }
 function header(){
   const n = streak(), node = curNode();
-  const where = !node ? 'КУРС ПРОЙДЕН' : node.kind === 'test' ? `НЕДЕЛЯ ${node.week} · КОНТРОЛЬНАЯ` : node.kind === 'proj' ? `НЕДЕЛЯ ${node.week} · ПРОЕКТ` : `ДЕНЬ ${dayNum(node.day)} ИЗ 20`;
+  const where = !node ? 'КУРС ПРОЙДЕН' : node.kind === 'exam' ? 'ИТОГОВЫЙ ЭКЗАМЕН' : node.kind === 'test' ? `НЕДЕЛЯ ${node.week} · КОНТРОЛЬНАЯ` : node.kind === 'proj' ? `НЕДЕЛЯ ${node.week} · ПРОЕКТ` : `ДЕНЬ ${dayNum(node.day)} ИЗ 20`;
   return `<div class="top"><span class="kick">iDT СТАРТ · ${where}</span><span class="pills"><span class="pill ${isFire(today()) ? '' : 'off'}">${ICON.fire}${n}</span><span class="pill">${ICON.gem}${S.xp}</span></span></div>`;
 }
 const ringSVG = (done, total) => { const r = 24, c = 2 * Math.PI * r; return `<div class="ring"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="${r}"/><circle class="fg" cx="29" cy="29" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - done / total)).toFixed(1)}"/></svg><b>${done}/${total}</b></div>`; };
 
 function stepState(n){
-  const i = NODES.indexOf(n), cur = curIdx();
-  if (n.kind === 'task' || n.kind === 'proj') { const st = taskStatus(n.kind === 'task' ? n.day : n.key); if (st === 'pass') return 'done'; if (st === 'review') return 'rev'; if (st === 'redo') return 'redo'; }
+  const i = NODES.indexOf(n);
   if (nodeDone(n)) return 'done';
-  if (i === cur) return 'cur';
+  if (i === curIdx()) return 'cur';
   return unlockedIdx(i) ? 'cur' : 'lock';
 }
-function minsOf(n){ const d = n.day && DAY[n.day]; const c = d && d.c; if (n.kind === 'th') return (c && c.theory.min) || 60; if (n.kind === 'qz') return 10; if (n.kind === 'ai') return (c && c.ai.min) || 40; if (n.kind === 'task') return (c && c.task.min) || 90; if (n.kind === 'proj') return n.proj.min; return 15; }
-function nodeTitle(n){ if (n.kind === 'proj') return 'Проект: ' + n.proj.t; if (n.kind === 'test') return 'Контрольная недели ' + n.week; const d = DAY[n.day]; const c = d.c; return n.kind === 'th' ? (c ? c.theory.t : d.t) : n.kind === 'qz' ? 'Проверь себя · 6 вопросов' : n.kind === 'ai' ? (c ? c.ai.t : d.ai) : (c ? c.task.t : 'Практика'); }
-const kindName = k => ({ th: 'Теория', qz: 'Интерактив', ai: 'ИИ-лаборатория', task: 'Практика', proj: 'Проект недели', test: 'Контрольная' })[k];
-const stLabel = { rev: 'на проверке', redo: 'доработать', done: 'готово' };
+function minsOf(n){ const d = n.day && DAY[n.day]; const c = d && d.c; if (n.kind === 'th') return (c && c.theory.min) || 60; if (n.kind === 'qz') return 15; if (n.kind === 'ai') return (c && c.ai.min) || 40; if (n.kind === 'task') return (c && c.task.min) || 90; if (n.kind === 'proj') return n.proj.min; if (n.kind === 'exam') return 40; return 20; }
+function nodeTitle(n){
+  if (n.kind === 'proj') return 'Проект: ' + n.proj.t;
+  if (n.kind === 'test') return `Контрольная недели ${n.week} · ${TEST_N} вопросов`;
+  if (n.kind === 'exam') return `Итоговый экзамен · ${EXAM_N} вопросов`;
+  const d = DAY[n.day], c = d.c;
+  return n.kind === 'th' ? (c ? c.theory.t : d.t) : n.kind === 'qz' ? `Тест дня · ${dayQs(n.day).length} вопросов` : n.kind === 'ai' ? (c ? c.ai.t : d.ai) : (c ? c.task.t : 'Практика');
+}
+const kindName = k => ({ th: 'Теория', qz: 'Тест дня', ai: 'ИИ-лаборатория', task: 'Практика', proj: 'Проект недели', test: 'Контрольная', exam: 'Экзамен' })[k];
 
 function vToday(){
   const n = streak(), t = today(), fire = isFire(t);
@@ -492,19 +529,18 @@ function vToday(){
   const dots = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'].map((nm, i) => { const s = addDays(mon, i); return `<div class="${S.frozen.includes(s) ? 'frz' : isFire(s) ? 'fire' : ''} ${s === t ? 'today' : ''}">${nm}<b></b></div>`; }).join('');
   const node = curNode(); const did = curDayId(), d = DAY[did];
   let plan;
-  if (!node) plan = `<div class="card"><p class="anton" style="font-size:32px">КУРС ПРОЙДЕН</p><p class="muted small" style="margin-top:8px">Повторяй словарик и книги на «Полке» и бери реальные задачи.</p></div>`;
-  else if (node.kind === 'proj' || node.kind === 'test') {
-    const w = C.weeks[node.week - 1], list = NODES.filter(x => x.week === node.week && (x.kind === 'proj' || x.kind === 'test'));
-    const done = list.filter(nodeDone).length;
-    plan = `<div class="card plan"><div class="head">${ringSVG(done, 2)}<div><span class="kick">Финал недели ${w.n}</span><p class="anton">${esc(w.t)}</p></div></div>${list.map(stepRow).join('')}<div style="height:14px"></div><button class="btn lime" data-act="node" data-key="${node.key}">${node.kind === 'proj' ? 'К проекту' : 'К контрольной'}</button></div>`;
+  if (!node) plan = `<div class="card"><p class="anton" style="font-size:32px">КУРС ПРОЙДЕН</p><p class="muted small" style="margin-top:8px">Экзамен сдан на ${S.tests.ex.best}%. Повторяй словарик и книги на «Полке», а разминка будет возвращать ошибки.</p></div>`;
+  else if (!node.day) {
+    const list = NODES.filter(x => x.week === node.week && !x.day), done = list.filter(nodeDone).length;
+    const w = C.weeks[node.week - 1];
+    plan = `<div class="card plan"><div class="head">${ringSVG(done, list.length)}<div><span class="kick">Финал недели ${w.n}</span><p class="anton">${esc(w.t)}</p></div></div>${list.map(stepRow).join('')}<div style="height:14px"></div><button class="btn lime" data-act="node" data-key="${node.key}">${node.kind === 'proj' ? 'К проекту' : node.kind === 'exam' ? 'К экзамену' : 'К контрольной'}</button></div>`;
   } else {
     const list = NODES.filter(x => x.day === did), done = list.filter(nodeDone).length;
     const total = list.reduce((a, x) => a + minsOf(x), 0);
     plan = `<div class="card plan"><div class="head">${ringSVG(done, 4)}<div><span class="kick">День ${dayNum(did)} · ~${String(Math.round(total / 60 * 2) / 2).replace('.', ',')} ч</span><p class="anton">${esc(d.t)}</p></div></div>${list.map(stepRow).join('')}<div style="height:14px"></div>
       <button class="btn lime" data-act="node" data-key="${node.key}">${done ? 'Продолжить' : 'Начать день'} · ${kindName(node.kind).toLowerCase()}</button></div>`;
   }
-  const rv = reviewList();
-  const warmDone = S.days[t] && S.days[t].warm;
+  const warmDone = S.days[t] && S.days[t].warm, mc = (S.miss || []).length;
   return header() + `
     <div class="card hero"><span class="ghost">${n}</span>${mascotSVG('hero', fire || !n ? (node ? 'happy' : 'cheer') : 'sad')}
       <div><div class="say">${esc(mascotLine())}</div></div>
@@ -512,14 +548,15 @@ function vToday(){
       <div class="weekdots">${dots}</div></div>
     <h2 class="kick">План на сегодня</h2>${plan}
     <h2 class="kick">Разминка</h2>
-    <button class="card warm" data-act="warm">${mascotSVG('mini', warmDone ? 'cheer' : 'happy')}<span class="t"><b>${warmDone ? 'Разминка пройдена' : '3 вопроса на повторение'}</b><span>${warmDone ? 'Можно пройти ещё раз' : '3 минуты · сохраняет серию даже в загруженный день'}</span></span><span class="muted">→</span></button>
-    ${rv.length ? `<h2 class="kick">Ждут проверки</h2><button class="card warm" data-act="tab" data-tab="check"><span class="t"><b>${rv.length} ${plural(rv.length, 'работа', 'работы', 'работ')} на проверке</b><span>Вставь ответ Claude или Дениса во вкладке «Проверка»</span></span><span class="muted">→</span></button>` : ''}
+    <button class="card warm" data-act="warm">${mascotSVG('mini', warmDone ? 'cheer' : 'happy')}<span class="t"><b>${warmDone ? 'Разминка пройдена' : '5 вопросов на повторение'}</b><span>${mc ? `Вернёт твои ошибки: на повторе ${mc}` : warmDone ? 'Можно пройти ещё раз' : '3 минуты · сохраняет серию даже в загруженный день'}</span></span><span class="muted">→</span></button>
     ${!S.remindSet ? `<h2 class="kick">Напоминание</h2><button class="card warm" data-act="tab" data-tab="me"><span class="t"><b>Поставь ежедневное напоминание</b><span>Событие в календаре телефона — бесплатно и без интернета</span></span><span class="muted">→</span></button>` : ''}`;
 }
 function stepRow(n){
   const st = stepState(n);
   const ic = st === 'done' ? ICON.check : st === 'lock' ? ICON.lock : ICON[n.kind];
-  const sub = (stLabel[st] && st !== 'done' ? stLabel[st] + ' · ' : '') + kindName(n.kind) + ' · ' + minsOf(n) + ' мин';
+  let sub = kindName(n.kind) + ' · ' + minsOf(n) + ' мин';
+  if (n.kind === 'qz' && S.prog[n.day] && S.prog[n.day].qzPct != null) sub += ' · лучший ' + S.prog[n.day].qzPct + '%';
+  if ((n.kind === 'test' || n.kind === 'exam') && S.tests[n.kind === 'exam' ? 'ex' : n.week]) sub += ' · лучший ' + S.tests[n.kind === 'exam' ? 'ex' : n.week].best + '%';
   return `<button class="step ${st}" data-act="node" data-key="${n.key}"><span class="si">${ic}</span><span class="t"><b>${esc(nodeTitle(n))}</b><span>${sub}</span></span><span class="go">→</span></button>`;
 }
 
@@ -535,13 +572,12 @@ function vPath(){
       const i = NODES.indexOf(n);
       if (n.day && n.day !== lastDay) { lastDay = n.day; html += `<div class="dlabel"><span>День ${dayNum(n.day)} · <b>${esc(DAY[n.day].t)}</b></span></div>`; }
       if (n.kind === 'proj') html += `<div class="dlabel"><span>Суббота · <b>Проект недели</b></span></div>`;
-      const st = stepState(n), x = OFF[z++ % OFF.length];
-      const cls = st === 'done' ? 'done' : st === 'rev' ? 'rev' : st === 'redo' ? 'redo' : (i === cur ? 'cur' : st === 'cur' ? '' : '');
+      if (n.kind === 'exam') html += `<div class="dlabel"><span>Финал · <b>Итоговый экзамен</b></span></div>`;
+      const st = stepState(n), x = OFF[z++ % OFF.length], isCur = i === cur;
+      const cls = st === 'done' ? 'done' : isCur ? 'cur' : '';
       const ic = st === 'done' ? ICON.check : st === 'lock' ? ICON.lock : ICON[n.kind];
-      const isCur = i === cur;
       const side = isCur ? `<span class="side" style="${x >= 0 ? 'right:88px' : 'left:88px'}">${mascotSVG('pathm', 'happy')}</span>` : '';
-      const badge = st === 'rev' ? '<span class="badge l">?</span>' : st === 'redo' ? '<span class="badge">!</span>' : '';
-      html += `<div class="pnode ${isCur ? 'cur' : ''}"><div class="wrap" style="--x:${x}px">${isCur ? `<span class="startb">${nodeDone(n) ? 'ПОВТОРИТЬ' : 'НАЧАТЬ'}</span>` : ''}${side}<button class="pn ${cls} ${n.kind === 'proj' || n.kind === 'test' ? 'big' : ''}" data-act="node" data-key="${n.key}" aria-label="${esc(kindName(n.kind))}">${ic}</button>${badge}</div></div>`;
+      html += `<div class="pnode ${isCur ? 'cur' : ''}"><div class="wrap" style="--x:${x}px">${isCur ? '<span class="startb">НАЧАТЬ</span>' : ''}${side}<button class="pn ${cls} ${n.day ? '' : 'big'}" data-act="node" data-key="${n.key}" aria-label="${esc(kindName(n.kind))}">${ic}</button></div></div>`;
     });
   });
   return html + `<div class="dlabel" style="margin-top:34px"><span><b>Финиш</b></span></div><div style="display:grid;justify-items:center;margin:10px 0">${mascotSVG('wbig', curNode() ? 'happy' : 'cheer')}</div>`;
@@ -578,47 +614,27 @@ function vShelf(){
   return header() + `<h1 class="anton">ПОЛКА</h1><p class="muted small" style="margin:-6px 0 14px">Все книги и термины курса в одном месте. Открываются по мере прохождения.</p>` + seg + body;
 }
 
-function vCheck(){
-  const ids = [...Object.keys(DAY), ...C.weeks.map(w => w.project.id)].filter(id => taskStatus(id));
-  const rows = ids.reverse().map(id => {
-    const st = taskStatus(id), t = T(id);
-    const title = id[0] === 'P' ? 'Проект: ' + C.weeks.find(w => w.project.id === id).project.t : 'День ' + dayNum(id) + ' · ' + DAY[id].t;
-    const tag = { review: 'на проверке', pass: 'зачёт' + (t.grade ? ' ' + t.grade + '/10' : ''), redo: 'доработать' }[st];
-    const cls = st === 'pass' ? 'done' : st === 'review' ? 'rev' : 'redo';
-    return `<button class="step ${cls}" data-act="task" data-id="${id}"><span class="si">${st === 'pass' ? ICON.check : ICON.task}</span><span class="t"><b>${esc(title)}</b><span>${tag} · попытка ${t.tries || 1}</span></span><span class="go">→</span></button>`;
-  }).join('');
-  return header() + `<h1 class="anton">ПРОВЕРКА</h1>
-    <div class="card"><ol class="recap" style="margin:0">
-      <li>Сдаёшь практику. Отчёт копируется сам.</li>
-      <li>Отправляешь его в Claude (бесплатно, claude.ai) или Денису в Telegram.</li>
-      <li>Вставляешь ответ сюда — или Денис ставит оценку прямо в карточке практики.</li></ol></div>
-    <h2 class="kick">Ответ проверяющего</h2>
-    <div class="stack"><textarea class="field" id="verdictIn" placeholder="Вставь ответ целиком. Например: ЗАЧЁТ D3 9/10 — отзывы разобраны точно…"></textarea>
-    <button class="btn lime" data-act="verdict">Применить вердикт</button></div>
-    <h2 class="kick">Мои работы</h2>${rows ? `<div class="card" style="padding:2px 14px">${rows}</div>` : '<div class="card empty">Пока нет сдач. Первая появится после практики дня 1.</div>'}
-    <h2 class="kick">Отчёт за неделю</h2>
-    <div class="stack"><p class="small muted">Сводка: серия, шаги, оценки. Отправь Денису или Claude раз в неделю — тебе подскажут, что подтянуть.</p>
-    <button class="btn ghost" data-act="report">Скопировать сводку</button></div>`;
-}
-
 function vMe(){
   const n = streak(), lv = level(), inLv = S.xp % XP_LVL;
-  const daysDone = Object.keys(DAY).filter(id => taskStatus(id)).length;
-  const passed = Object.keys(DAY).concat(C.weeks.map(w => w.project.id)).filter(id => taskStatus(id) === 'pass');
-  const grades = passed.map(id => T(id).grade).filter(Boolean);
-  const avg = grades.length ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(1).replace('.', ',') : '—';
-  const tests = Object.values(S.tests).filter(t => t.passed).length;
+  const ids = Object.keys(DAY);
+  const daysDone = ids.filter(id => taskDone(id)).length;
+  const practice = ids.concat(C.weeks.map(w => w.project.id)).filter(taskDone).length;
+  const pcts = ids.map(id => S.prog[id] && S.prog[id].qzPct).filter(x => x != null);
+  const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + '%' : '—';
+  const tests = [1, 2, 3, 4].filter(w => S.tests[w] && S.tests[w].passed).length;
   const g = parse(S.start).getDay(), mon = addDays(S.start, -((g + 6) % 7)), t = today();
   let heat = ''; for (let i = 0; i < 35; i++) { const s = addDays(mon, i); heat += `<i class="${S.frozen.includes(s) ? 'frz' : isFire(s) ? 'fire' : ''} ${s > t ? 'fut' : ''}" title="${s}"></i>`; }
   return header() + `<h1 class="anton">${esc(C.student).toUpperCase()}</h1>
     <div class="card"><div class="lvl"><div><span class="kick">Уровень ${lv + 1}</span><p class="anton">${LEVELS[Math.min(lv, LEVELS.length - 1)]}</p></div><span class="small muted">${inLv}/${XP_LVL} XP</span></div><div class="xpbar"><i style="width:${inLv / XP_LVL * 100}%"></i></div></div>
     <h2 class="kick">Цифры</h2>
     <div class="stats">
-      <div class="card"><b class="lime">${n}</b><span>серия сейчас</span></div>
-      <div class="card"><b>${S.best}</b><span>рекорд серии</span></div>
+      <div class="card"><b class="lime">${n}</b><span>серия сейчас · рекорд ${S.best}</span></div>
       <div class="card"><b>${daysDone}<small class="muted" style="font-size:16px">/20</small></b><span>дней пройдено</span></div>
-      <div class="card"><b>${passed.length}</b><span>зачтено · средняя ${avg}</span></div>
-      <div class="card"><b>${tests}<small class="muted" style="font-size:16px">/4</small></b><span>контрольных</span></div>
+      <div class="card"><b>${avg}</b><span>средний результат тестов дня</span></div>
+      <div class="card"><b>${tests}<small class="muted" style="font-size:16px">/4</small></b><span>контрольных сдано</span></div>
+      <div class="card"><b>${S.tests.ex ? S.tests.ex.best + '%' : '—'}</b><span>итоговый экзамен</span></div>
+      <div class="card"><b>${(S.miss || []).length}</b><span>ошибок на повторе</span></div>
+      <div class="card"><b>${practice}<small class="muted" style="font-size:16px">/24</small></b><span>практик и проектов</span></div>
       <div class="card"><b>${S.xp}</b><span>XP всего</span></div>
     </div>
     <h2 class="kick">5 недель огня</h2>
@@ -629,6 +645,9 @@ function vMe(){
     <h2 class="kick">Напоминание</h2>
     <div class="card stack"><p class="small muted">Добавлю в календарь телефона ежедневное событие «Урок iDT Старт». Работает без интернета и бесплатно.</p>
       <div class="row"><input class="field" type="time" id="remIn" value="${esc(S.remind)}"><button class="btn lime" data-act="remind">В календарь</button></div></div>
+    <h2 class="kick">Сводка прогресса</h2>
+    <div class="card stack"><p class="small muted">Серия, результаты тестов и контрольных одним текстом — чтобы показать Денису, как идут дела.</p>
+      <button class="btn ghost" data-act="report">Скопировать сводку</button></div>
     <h2 class="kick">Телефон ↔ компьютер</h2>
     <div class="card stack"><p class="small muted">Прогресс хранится на устройстве. Чтобы продолжить на другом: скопируй код здесь и вставь его там через «Загрузить код».</p>
       <div class="row"><button class="btn ghost" data-act="export">Скопировать код</button><button class="btn ghost" data-act="import">Загрузить код</button></div>
@@ -646,13 +665,14 @@ const sbar = (frac, cnt) => `<div class="sbar"><button class="x" data-act="close
 function openNode(key){
   const i = NODES.findIndex(n => n.key === key), n = NODES[i]; if (!n) return;
   if (!unlockedIdx(i)) return toast('Сначала пройди предыдущий шаг');
+  if (!S.hello) { S.hello = true; save(); }
   if (n.kind === 'test') return startQuiz('test', testQuestions(n.week), { week: n.week });
+  if (n.kind === 'exam') return startQuiz('exam', examQuestions(), {});
   if (n.kind === 'proj') return openTask(n.key);
   const d = DAY[n.day];
   if (!d.c) return toast('Этот урок ещё готовится');
-  if (!S.hello) { S.hello = true; save(); }
   if (n.kind === 'th' || n.kind === 'ai') return openSection(n.day, n.kind, 0);
-  if (n.kind === 'qz') return startQuiz('day', d.c.quiz, { day: n.day });
+  if (n.kind === 'qz') return startQuiz('day', dayTest(n.day), { day: n.day });
   return openTask(n.day);
 }
 
@@ -677,16 +697,17 @@ function finishSection(){
   const ph = d.c.mascot && d.c.mascot[kind === 'th' ? 1 : 2];
   SEC = null;
   openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', 'cheer')}<div class="big">${kind === 'th' ? 'ТЕОРИЯ' : 'ИИ-ЛАБА'}<br><em>${first ? '+' + (20 + ok * 2) + ' XP' : 'ПОВТОРЕНО'}</em></div>${ph ? `<p class="muted">${esc(ph)}</p>` : ''}</div>${recap}
-    <div class="grow"></div><div class="stack" style="margin-top:20px"><button class="btn lime" data-act="node" data-key="${id}:${next}">${next === 'qz' ? 'К интерактиву →' : 'К практике →'}</button><button class="btn ghost" data-act="close">Позже</button></div>`);
+    <div class="grow"></div><div class="stack" style="margin-top:20px"><button class="btn lime" data-act="node" data-key="${id}:${next}">${next === 'qz' ? `К тесту дня · ${dayQs(id).length} вопросов →` : 'К практике →'}</button><button class="btn ghost" data-act="close">Позже</button></div>`);
   haptic('success');
 }
 function reward(ok){ if (SEC && ok) SEC.ok++; haptic(ok ? 'success' : 'error'); }
 
-/* ── Квизы: вопросы дня, разминка, контрольная ── */
+/* ── Тесты: тест дня, разминка, контрольная, экзамен ── */
 function startQuiz(kind, qs, meta){ if (!qs.length) return toast('Вопросы ещё готовятся'); Q = { kind, qs, i: 0, ok: 0, meta, answered: false, seq: [] }; drawQ(); }
 function drawQ(){
   const q = Q.qs[Q.i], total = Q.qs.length;
-  const label = Q.kind === 'day' ? `День ${dayNum(Q.meta.day)} · интерактив` : Q.kind === 'warm' ? 'Разминка' : 'Контрольная · неделя ' + Q.meta.week;
+  const label = Q.kind === 'day' ? `День ${dayNum(Q.meta.day)} · тест дня · нужно ${DAY_PASS}%` : Q.kind === 'warm' ? 'Разминка' : Q.kind === 'exam' ? `Итоговый экзамен · нужно ${TEST_PASS}%` : `Контрольная · неделя ${Q.meta.week} · нужно ${TEST_PASS}%`;
+  const src = q.qid ? `<span class="small muted" style="display:block;margin-top:4px">${Q.kind === 'day' ? '' : 'Из дня ' + dayNum(q.qid.split(':')[0]) + ' · '}верно ${Q.ok} из ${Q.i}</span>` : '';
   let body;
   if (q.type === 'order') {
     Q.order = Q.order || shuffle(q.items);
@@ -695,162 +716,104 @@ function drawQ(){
       ${Q.seq.length && !Q.answered ? '<button class="btn ghost" data-act="seqreset" style="margin-top:12px">Сбросить</button>' : ''}`;
   } else {
     Q.map = Q.map || shuffle(q.a.map((t, k) => k));
-    body = `<p class="q">${esc(q.q)}</p><div class="opts">${Q.map.map(k => `<button class="opt" data-act="ans" data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>`;
+    body = `<p class="q">${esc(q.q)}</p>${q.x ? `<p class="fillx" id="qfx">${fillText(q.x, null)}</p>` : ''}<div class="opts">${Q.map.map(k => `<button class="opt" data-act="ans" data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>`;
   }
-  openSheet(sbar(Q.i / total, `${Q.i + 1}/${total}`) + `<span class="kick">${label}</span>` + body + `<div id="fb"></div><div class="grow"></div><div style="height:18px"></div><button class="btn lime" id="qnext" data-act="qnext" ${Q.answered ? '' : 'disabled'}>${Q.i === total - 1 ? 'Готово' : 'Дальше →'}</button>`);
+  openSheet(sbar(Q.i / total, `${Q.i + 1}/${total}`) + `<span class="kick">${label}</span>${src}` + body + `<div id="fb"></div><div class="grow"></div><div style="height:18px"></div><button class="btn lime" id="qnext" data-act="qnext" ${Q.answered ? '' : 'disabled'}>${Q.i === total - 1 ? 'Готово' : 'Дальше →'}</button>`);
 }
 function feedback(ok, q){
   Q.answered = true; if (ok) Q.ok++;
+  markMiss(q, ok); save();
   haptic(ok ? 'success' : 'error');
+  if (q.x) document.getElementById('qfx').innerHTML = fillText(q.x, q.a[q.c]);
   const right = q.type === 'order' ? q.items.map((s, k) => (k + 1) + '. ' + esc(s)).join('<br>') : esc(q.a[q.c]);
   document.getElementById('fb').innerHTML = `<div class="why ${ok ? 'ok' : ''}"><b>${ok ? 'Верно' : 'Правильно так:'}</b>${ok ? '' : right + '<br><br>'}${esc(q.why || '')}</div>`;
   document.getElementById('qnext').disabled = false;
   document.getElementById('fb').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function nextQ(){ if (!Q) return; if (Q.i < Q.qs.length - 1) { Q.i++; Q.answered = false; Q.seq = []; Q.map = null; Q.order = null; return drawQ(); } finishQuiz(); }
+function failScreen(pc, need, retryKey, tip){
+  openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', 'think')}<div class="big">${pc}%</div><p class="muted">Нужно ${need}%. ${tip} Ошибки сохранились — они вернутся в разминке.</p></div><div class="grow"></div><div class="stack"><button class="btn lime" data-act="node" data-key="${retryKey}">Пересдать</button><button class="btn ghost" data-act="close">Позже</button></div>`);
+}
 function finishQuiz(){
   const { kind, ok, qs, meta } = Q; Q = null;
+  const pc = Math.round(ok / qs.length * 100);
   if (kind === 'day') {
-    const p = P(meta.day), first = !p.qz; p.qzBest = Math.max(p.qzBest || 0, ok);
-    if (first) { p.qz = true; addXP(ok * 5); activity(); } save();
-    return openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', ok >= qs.length - 1 ? 'cheer' : 'happy')}<div class="big">${ok}/${qs.length}<br><em>${first ? '+' + ok * 5 + ' XP' : 'ПОВТОРЕНО'}</em></div><p class="muted">${ok === qs.length ? 'Без единой ошибки. Это уровень.' : ok >= qs.length - 2 ? 'Отлично. Ошибки — это то, что запомнится лучше всего.' : 'Нормально для первого раза. Можно перечитать теорию и пройти ещё раз.'}</p></div>
+    const p = P(meta.day); p.qzPct = Math.max(p.qzPct || 0, pc); activity();
+    if (pc < DAY_PASS && !p.qz) return failScreen(pc, DAY_PASS, meta.day + ':qz', 'Загляни в теорию дня ещё раз — вопросы будут в другом порядке.');
+    const first = !p.qz; if (first) { p.qz = true; addXP(ok * 5); } save();
+    return openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', pc >= 90 ? 'cheer' : 'happy')}<div class="big">${pc}%<br><em>${first ? '+' + ok * 5 + ' XP' : 'ПОВТОРЕНО'}</em></div><p class="muted">${ok} из ${qs.length} верно. ${pc === 100 ? 'Без единой ошибки. Это уровень.' : pc >= 85 ? 'Отлично. Ошибки ушли в разминку — повторим их завтра.' : 'Тест сдан. Ошибки ушли в разминку, там закрепим.'}</p></div>
       <div class="grow"></div><div class="stack"><button class="btn lime" data-act="node" data-key="${meta.day}:ai">В ИИ-лабораторию →</button><button class="btn ghost" data-act="node" data-key="${meta.day}:qz">Пройти ещё раз</button></div>`);
   }
   if (kind === 'warm') {
-    const d = dayRec(today()), first = !d.warm; d.warm = true; if (first) { addXP(10); } activity();
-    return celebrate(first ? '+10 XP' : ok + '/' + qs.length, `${ok} из ${qs.length} верно. ${first ? 'Серия на сегодня сохранена.' : ''}`);
+    const d = dayRec(today()), first = !d.warm; d.warm = true; if (first) addXP(10); activity();
+    return celebrate(first ? '+10 XP' : ok + '/' + qs.length, `${ok} из ${qs.length} верно. ${first ? 'Серия на сегодня сохранена.' : ''} ${(S.miss || []).length ? 'На повторе ошибок: ' + S.miss.length + '.' : 'Ошибок на повторе нет.'}`);
   }
-  if (kind === 'test') {
-    const pc = Math.round(ok / qs.length * 100), t = S.tests[meta.week] = S.tests[meta.week] || { best: 0, passed: false };
-    t.best = Math.max(t.best, pc); const now = pc >= 80 && !t.passed; if (now) { t.passed = true; addXP(100); } activity(); save();
-    if (now) return celebrate('НЕДЕЛЯ ' + meta.week, meta.week === 4 ? `Контрольная ${pc}%. Курс пройден. Это было сильно.` : `Контрольная ${pc}%. +100 XP. Следующая неделя открыта.`);
-    if (t.passed) return celebrate(pc + '%', 'Контрольная уже сдана.');
-    return openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', 'think')}<div class="big">${pc}%</div><p class="muted">Нужно 80%. Загляни на «Полку» в словарик недели и попробуй ещё раз — вопросы будут другие.</p></div><div class="grow"></div><button class="btn lime" data-act="node" data-key="T${meta.week}">Пересдать</button>`);
+  if (kind === 'test' || kind === 'exam') {
+    const k = kind === 'exam' ? 'ex' : meta.week, t = S.tests[k] = S.tests[k] || { best: 0, passed: false };
+    t.best = Math.max(t.best, pc); const now = pc >= TEST_PASS && !t.passed; if (now) { t.passed = true; addXP(kind === 'exam' ? 300 : 100); } activity(); save();
+    if (now) return celebrate(kind === 'exam' ? 'ЭКЗАМЕН СДАН' : 'НЕДЕЛЯ ' + meta.week, kind === 'exam' ? `Итоговый экзамен ${pc}%. +300 XP. Курс пройден — это было сильно.` : `Контрольная ${pc}%. +100 XP. ${meta.week === 4 ? 'Впереди итоговый экзамен.' : 'Следующая неделя открыта.'}`);
+    if (t.passed) return celebrate(pc + '%', (kind === 'exam' ? 'Экзамен' : 'Контрольная') + ' уже сдан' + (kind === 'exam' ? '' : 'а') + '. Лучший результат: ' + t.best + '%.');
+    return failScreen(pc, TEST_PASS, kind === 'exam' ? 'EX' : 'T' + meta.week, 'Пройди разминку с ошибками и загляни в словарик на «Полке» — вопросы будут другие.');
   }
 }
-function warmQuestions(){
-  const seen = Object.values(DAY).filter(d => d.c && S.prog[d.id] && S.prog[d.id].qz);
-  const pool = (seen.length ? seen : Object.values(DAY).filter(d => d.c).slice(0, 1)).flatMap(d => d.c.quiz.filter(q => q.type !== 'order'));
-  return shuffle(pool).slice(0, 3);
-}
-function testQuestions(w){ return shuffle(C.weeks[w - 1].days.flatMap(d => (DAY[d.id].c ? DAY[d.id].c.quiz : []))).slice(0, 10); }
 
-/* ── Практика и проектЫ ── */
+/* ── Практика и проекты: самостоятельная работа без сдачи на проверку ── */
 function taskDef(id){
-  if (id[0] === 'P') { const w = C.weeks.find(x => x.project.id === id), p = w.project; return { id, kind: 'proj', title: p.t, x: p.x, steps: p.steps, crit: p.crit, out: 'Документ или текст со всеми пунктами (можно ссылку на Google Док)', min: p.min, help: null, label: 'Проект недели ' + w.n }; }
+  if (id[0] === 'P') { const w = C.weeks.find(x => x.project.id === id), p = w.project; return { id, kind: 'proj', title: p.t, x: p.x, steps: p.steps, crit: p.crit, out: 'Документ со всеми пунктами — удобно в Google Доке или Notion', min: p.min, help: null, label: 'Проект недели ' + w.n }; }
   const d = DAY[id], t = d.c.task; return { id, kind: 'task', title: t.t, x: t.x, steps: t.steps, crit: t.crit, out: t.out, min: t.min, help: t.help, label: 'День ' + dayNum(id) + ' · практика' };
 }
 function openTask(id){
-  const def = taskDef(id), t = T(id), st = taskStatus(id), locked = st === 'pass';
+  const def = taskDef(id), t = T(id), done = taskDone(id);
   t.crit = t.crit || []; t.steps = t.steps || [];
-  SEC = null; setBlocks(def.help ? [{ t: 'prompt', title: 'ИИ-помощник для этой практики', x: def.help, note: 'Он подскажет и проверит, но делать будешь ты — так навык и появляется.' }] : []);
-  const vbox = t.verdict ? `<div class="verdict ${st === 'pass' ? 'pass' : ''}"><span class="kick">${st === 'pass' ? 'Зачёт' : 'Доработать'}${t.by ? ' · ' + esc(t.by) : ''}</span><br>${esc(t.verdict)}</div>` : '';
-  const steps = def.steps.map((s, k) => `<button class="${t.steps[k] || locked ? 'on' : ''}" data-act="tstep" data-id="${id}" data-k="${k}" ${locked ? 'disabled' : ''}><span class="box"></span><span>${esc(s)}</span></button>`).join('');
-  const crit = def.crit.map((c, k) => `<button class="${t.crit[k] || locked ? 'on' : ''}" data-act="tcrit" data-id="${id}" data-k="${k}" ${locked ? 'disabled' : ''}><span class="box"></span><span>${esc(c)}</span></button>`).join('');
-  const denis = st === 'review' || st === 'redo' ? `<h2 class="kick">Проверил Денис</h2><div class="card stack"><p class="small muted">Если работу смотрел Денис — отметь его оценку здесь.</p><div class="grades">${[5, 6, 7, 8, 9, 10].map(g => `<button data-act="dgrade" data-g="${g}">${g}</button>`).join('')}</div><input class="field" id="dcom" placeholder="Комментарий Дениса (по желанию)"><div class="row"><button class="btn lime" data-act="dpass" data-id="${id}">Зачёт</button><button class="btn ghost" data-act="dredo" data-id="${id}">Доработать</button></div></div>` : '';
-  openSheet(sbar(st ? 1 : .75, '') + `<span class="kick">${esc(def.label)} · ~${def.min} мин</span><h1 class="anton stitle" style="font-size:36px">${esc(def.title)}</h1>
-    <div class="taskbox">${md(def.x)}</div>${vbox}
+  SEC = null; setBlocks(def.help ? [{ t: 'prompt', title: 'ИИ-помощник для этой практики', x: def.help, note: 'Он подскажет и найдёт слабые места, но делать будешь ты — так навык и появляется.' }] : []);
+  const steps = def.steps.map((s, k) => `<button class="${t.steps[k] ? 'on' : ''}" data-act="tstep" data-id="${id}" data-k="${k}"><span class="box"></span><span>${esc(s)}</span></button>`).join('');
+  const crit = def.crit.map((c, k) => `<button class="${t.crit[k] || done ? 'on' : ''}" data-act="tcrit" data-id="${id}" data-k="${k}"><span class="box"></span><span>${esc(c)}</span></button>`).join('');
+  openSheet(sbar(done ? 1 : .75, '') + `<span class="kick">${esc(def.label)} · ~${def.min} мин${done ? ' · выполнено' : ''}</span><h1 class="anton stitle" style="font-size:36px">${esc(def.title)}</h1>
+    <div class="taskbox">${md(def.x)}</div>
     <h2 class="kick">Шаги</h2><div class="crit">${steps}</div>
     ${def.help ? renderRange(0, 1) : ''}
-    <h2 class="kick">Что сдать</h2><p class="small" style="margin-bottom:10px">${esc(def.out)}</p>
-    <div class="stack"><textarea class="field" id="ansIn" placeholder="Твой ответ: текст, таблица, выводы. Можно вставить из Google Дока" ${locked ? 'readonly' : ''}>${esc(t.draft ?? (t.sub && t.sub.text) ?? '')}</textarea>
-    <input class="field" id="linkIn" placeholder="Ссылка на Google Док, таблицу, Canva — если есть" value="${esc(t.link ?? (t.sub && t.sub.link) ?? '')}" ${locked ? 'readonly' : ''}></div>
-    <h2 class="kick">Критерии зачёта · проверь себя</h2><div class="crit">${crit}</div>
+    <h2 class="kick">Результат</h2><p class="small" style="margin-bottom:10px">${esc(def.out)}</p>
+    <div class="stack"><textarea class="field" id="ansIn" data-id="${id}" placeholder="Мои заметки и выводы — сохраняются сами. Можно вставить текст из Google Дока">${esc(t.notes ?? t.draft ?? (t.sub && t.sub.text) ?? '')}</textarea>
+    <input class="field" id="linkIn" data-id="${id}" placeholder="Ссылка на документ, таблицу или Canva — чтобы не потерять" value="${esc(t.link ?? (t.sub && t.sub.link) ?? '')}"></div>
+    <h2 class="kick">Чек-лист · проверь себя сама</h2><div class="crit">${crit}</div>
     <div class="grow"></div><div style="height:10px"></div>
-    ${locked ? `<button class="btn ghost" data-act="copyrep" data-id="${id}">Скопировать отчёт ещё раз</button>`
-      : `<button class="btn lime" data-act="submit" data-id="${id}" id="subBtn">${st === 'redo' ? 'Сдать доработку' : st === 'review' ? 'Сдать заново · попытка ' + ((t.tries || 1) + 1) : 'Сдать на проверку'}</button><p class="small muted" style="text-align:center;margin-top:10px" id="subHint"></p>${st ? `<div style="height:10px"></div><button class="btn ghost" data-act="sendagain" data-id="${id}">Отправить отчёт ещё раз</button>` : ''}`}
-    ${denis}`);
-  updSubmit(id);
+    ${done ? `<button class="btn ghost" data-act="close">Закрыть</button>` : `<button class="btn lime" data-act="tdone" data-id="${id}" id="doneBtn">Практика выполнена</button><p class="small muted" style="text-align:center;margin-top:10px" id="doneHint"></p>`}`);
+  updDone(id);
 }
-function updSubmit(id){
-  const b = document.getElementById('subBtn'); if (!b) return;
+function updDone(id){
+  const b = document.getElementById('doneBtn'); if (!b) return;
   const def = taskDef(id), t = T(id), all = def.crit.every((_, k) => t.crit[k]);
-  const txt = (document.getElementById('ansIn').value || '').trim(), link = (document.getElementById('linkIn').value || '').trim();
-  b.disabled = !(all && (txt.length > 20 || link));
-  document.getElementById('subHint').textContent = !all ? 'Отметь все критерии, когда выполнишь' : b.disabled ? 'Добавь ответ или ссылку' : 'Отчёт скопируется для проверки';
+  b.disabled = !all;
+  document.getElementById('doneHint').textContent = all ? 'Отлично. Отмечай и иди дальше' : 'Пройди чек-лист: отметь пункты, которые выполнила';
 }
-function report(id){
+function finishTask(id){
   const def = taskDef(id), t = T(id);
-  return `ПРОВЕРКА iDT СТАРТ · ${id} · ${def.title}
-Ученица: ${C.student}, учит маркетинг и ИИ с нуля (${def.label.toLowerCase()}).
-Попытка: ${t.tries || 1} · сдано ${t.sub.at}
-
-Задание:
-${def.x}
-
-Шаги:
-${def.steps.map((s, k) => (k + 1) + '. ' + s).join('\n')}
-
-Критерии зачёта:
-${def.crit.map((c, k) => (k + 1) + '. ' + c).join('\n')}
-
-Ответ:
-${t.sub.text || '—'}
-${t.sub.link ? '\nСсылка: ' + t.sub.link : ''}
-
-Проверь как добрый, но требовательный наставник новичка: по каждому критерию — выполнен или нет и почему, что получилось хорошо, одна главная зона роста и конкретный совет. Первой строкой ответа напиши «ЗАЧЁТ ${id} N/10 — коротко почему» или «ДОРАБОТАТЬ ${id} — что исправить».`;
+  if (t.done) return closeSheet();
+  t.done = true; t.doneAt = today();
+  const xp = def.kind === 'proj' ? 60 : 40; addXP(xp); activity(); save();
+  const nextI = NODES.findIndex(n => n.key === (def.kind === 'proj' ? id : id + ':task')) + 1, next = NODES[nextI];
+  openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', 'cheer')}<div class="big">${def.kind === 'proj' ? 'ПРОЕКТ' : 'ДЕНЬ ' + dayNum(id)}<br><em>+${xp} XP</em></div><p class="muted">${def.kind === 'proj' ? 'Проект недели готов. Осталась контрольная.' : 'День пройден целиком. Заметки сохранены в карточке практики.'}</p></div>
+    <div class="grow"></div><div class="stack">${next ? `<button class="btn lime" data-act="node" data-key="${next.key}">${next.kind === 'test' ? 'К контрольной →' : next.kind === 'proj' ? 'К проекту недели →' : 'Следующий день →'}</button>` : ''}<button class="btn ghost" data-act="close">На сегодня всё</button></div>`);
+  haptic('success');
 }
 async function copy(text){
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
   try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch (e) { return false; }
 }
-async function submitTask(id){
-  const t = T(id), def = taskDef(id);
-  t.sub = { text: document.getElementById('ansIn').value.trim(), link: document.getElementById('linkIn').value.trim(), at: new Date().toLocaleString('ru-RU') };
-  const first = !t.tries; t.tries = (t.tries || 0) + 1; t.status = 'review'; delete t.draft; delete t.link; delete t.verdict;
-  if (first) addXP(def.kind === 'proj' ? 50 : 30);
-  activity(); save();
-  const ok = await copy(report(id));
-  sentScreen(id, ok, first ? (def.kind === 'proj' ? 50 : 30) : 0);
-}
-function sentScreen(id, copied, xp){
-  openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', 'cheer')}<div class="big">ОТЧЁТ<br><em>${copied ? 'СКОПИРОВАН' : 'ГОТОВ'}</em></div><p class="muted">${xp ? '+' + xp + ' XP за сдачу. ' : ''}Выбери, кто проверит. Ответ вставишь во вкладке «Проверка».</p></div>
-    <div class="stack"><a class="btn lime" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="copyrep" data-id="${id}" data-quiet="1">Проверить у Claude</a>
-    <button class="btn" data-act="todenis" data-id="${id}">Отправить Денису</button></div>
-    <div class="repbox"><div class="rh"><span class="kick">Отчёт</span><button class="linkbtn" data-act="copyrep" data-id="${id}">Копировать</button></div><pre>${esc(report(id))}</pre></div>
-    <div class="grow"></div><div style="height:16px"></div><button class="btn ghost" data-act="close">Готово</button>`);
-}
-function setVerdict(id, pass, grade, text, by){
-  const t = T(id); if (!t.sub) return 0;
-  let gained = 0;
-  t.verdict = text; t.by = by;
-  if (pass) { if (t.status !== 'pass') { gained = (grade || 7) * 5; addXP(gained); } t.status = 'pass'; t.grade = grade; }
-  else { t.status = 'redo'; t.crit = []; }
-  return gained || -1;
-}
-function applyVerdict(){
-  const txt = document.getElementById('verdictIn').value;
-  const re = /(ЗАЧ[ЁЕ]Т|ДОРАБОТАТЬ)\s*[:·\-—]?\s*([DP]\d{1,2})(?:\s*[:·\-—]?\s*(\d{1,2})\s*\/\s*10)?/gi;
-  let m, n = 0, gained = 0;
-  while ((m = re.exec(txt))) {
-    const id = m[2].toUpperCase(); if (!(DAY[id] || id[0] === 'P') || !taskStatus(id)) continue;
-    const rest = txt.slice(m.index), nxt = rest.slice(1).search(/(ЗАЧ[ЁЕ]Т|ДОРАБОТАТЬ)\s*[:·\-—]?\s*[DP]\d/i);
-    const g = setVerdict(id, /^ЗАЧ/i.test(m[1]), m[3] ? Math.min(10, +m[3]) : null, (nxt > -1 ? rest.slice(0, nxt + 1) : rest).trim().slice(0, 2000), 'проверка');
-    if (g > 0) gained += g; n++;
-  }
-  save();
-  if (!n) return toast('Не нашла вердикт. Нужна строка «ЗАЧЁТ D3 9/10» или «ДОРАБОТАТЬ D3»');
-  document.getElementById('verdictIn').value = '';
-  if (gained) celebrate('+' + gained + ' XP', `Вердиктов применено: ${n}.`); else { toast('Вердиктов применено: ' + n); render(); }
-}
 function progressReport(){
-  const ids = [...Object.keys(DAY), ...C.weeks.map(w => w.project.id)].filter(id => taskStatus(id));
-  const lines = ids.map(id => { const t = T(id); return `${id} ${id[0] === 'P' ? 'проект' : DAY[id].t}: ${({ review: 'на проверке', pass: 'зачёт ' + (t.grade || '') + '/10', redo: 'доработать' })[taskStatus(id)]}`; });
-  const last7 = Array.from({ length: 7 }, (_, i) => addDays(today(), -i)).reverse().map(d => `${d}: ${isFire(d) ? 'занималась' : '—'}`);
   const node = curNode();
+  const last7 = Array.from({ length: 7 }, (_, i) => addDays(today(), -i)).reverse().map(d => `${d}: ${isFire(d) ? 'занималась' : '—'}`);
   return `СВОДКА iDT СТАРТ · ${today()} · ${C.student}
 Серия: ${streak()} (рекорд ${S.best}) · XP ${S.xp} · уровень ${level() + 1} (${LEVELS[Math.min(level(), LEVELS.length - 1)]})
-Сейчас: ${node ? (node.day ? 'день ' + dayNum(node.day) + ', ' + kindName(node.kind).toLowerCase() : kindName(node.kind).toLowerCase() + ' недели ' + node.week) : 'курс пройден'}
-Интерактивы дней: ${Object.keys(DAY).filter(id => S.prog[id] && S.prog[id].qz).map(id => id + ' ' + S.prog[id].qzBest + '/6').join(', ') || 'нет'}
-Контрольные: ${Object.entries(S.tests).map(([k, t]) => 'нед.' + k + ' ' + t.best + '%' + (t.passed ? ' ✓' : '')).join(', ') || 'нет'}
-
-Практики:
-${lines.join('\n') || 'пока нет'}
+Сейчас: ${node ? (node.day ? 'день ' + dayNum(node.day) + ', ' + kindName(node.kind).toLowerCase() : kindName(node.kind).toLowerCase() + (node.kind === 'exam' ? '' : ' недели ' + node.week)) : 'курс пройден'}
+Тесты дня: ${Object.keys(DAY).filter(id => S.prog[id] && S.prog[id].qzPct != null).map(id => id + ' ' + S.prog[id].qzPct + '%').join(', ') || 'нет'}
+Контрольные: ${[1, 2, 3, 4].filter(w => S.tests[w]).map(w => 'нед.' + w + ' ' + S.tests[w].best + '%' + (S.tests[w].passed ? ' ✓' : '')).join(', ') || 'нет'}
+Экзамен: ${S.tests.ex ? S.tests.ex.best + '%' + (S.tests.ex.passed ? ' ✓' : '') : 'ещё впереди'}
+Ошибок на повторе: ${(S.miss || []).length}
+Практик выполнено: ${Object.keys(DAY).concat(C.weeks.map(w => w.project.id)).filter(taskDone).length} из 24
 
 Последние 7 дней:
-${last7.join('\n')}
-
-Ты мой наставник по маркетингу. Оцени темп и качество, найди слабое место и подскажи, что подтянуть на следующей неделе.`;
+${last7.join('\n')}`;
 }
 
 function celebrate(big, text){
@@ -860,7 +823,7 @@ function celebrate(big, text){
   requestAnimationFrame(() => $w.classList.add('on')); haptic('success');
 }
 function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
-function haptic(kind){ try { if (navigator.vibrate) navigator.vibrate(kind === 'success' ? 15 : [10, 40, 10]); } catch (e) {} }
+function haptic(kind){ try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(kind === 'success' ? 15 : [10, 40, 10]); } catch (e) {} }
 
 /* ── Перенос прогресса и напоминание ── */
 const b64 = { enc: u8 => { let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s); }, dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
@@ -897,7 +860,6 @@ document.addEventListener('click', async e => {
     case 'close': closeSheet(); break;
     case 'winok': document.getElementById('win').classList.remove('on'); render(); break;
     case 'node': openNode(b.dataset.key); break;
-    case 'task': openTask(id); break;
     case 'secnext': { const total = SEC.b.length - 1; if (SEC.c < total - 1) openSection(SEC.day, SEC.kind, SEC.c + 1); else finishSection(); break; }
     case 'secprev': openSection(SEC.day, SEC.kind, Math.max(0, SEC.c - 1)); break;
     case 'warm': startQuiz('warm', warmQuestions(), {}); break;
@@ -913,33 +875,11 @@ document.addEventListener('click', async e => {
     }
     case 'seqreset': Q.seq = []; drawQ(); break;
     case 'qnext': nextQ(); break;
-    case 'tstep': case 'tcrit': { const t = T(id), f = a === 'tstep' ? 'steps' : 'crit'; t[f] = t[f] || []; t[f][+b.dataset.k] = !t[f][+b.dataset.k]; b.classList.toggle('on'); save(); updSubmit(id); break; }
-    case 'submit': submitTask(id); break;
-    case 'sendagain': sentScreen(id, await copy(report(id)), 0); break;
-    case 'copyrep': { const ok = await copy(report(id)); if (!b.dataset.quiet) toast(ok ? 'Отчёт скопирован' : 'Не удалось скопировать'); else if (ok) toast('Отчёт скопирован — вставь его в чат с Claude'); break; }
-    case 'todenis': {
-      const txt = report(id);
-      if (navigator.share) { try { await navigator.share({ text: txt }); break; } catch (err) { if (err && err.name === 'AbortError') break; } }
-      const ok = await copy(txt); toast(ok ? 'Отчёт скопирован — вставь его в чат с Денисом' : 'Скопируй отчёт вручную');
-      window.open('https://t.me/iamdenis55', '_blank', 'noopener'); break;
-    }
-    case 'dgrade': document.querySelectorAll('.grades button').forEach(x => x.classList.toggle('on', x === b)); break;
-    case 'dpass': case 'dredo': {
-      const gb = document.querySelector('.grades button.on'), com = (document.getElementById('dcom').value || '').trim();
-      if (a === 'dpass' && !gb) return toast('Выбери оценку Дениса');
-      const g = a === 'dpass' ? +gb.dataset.g : null;
-      const gained = setVerdict(id, a === 'dpass', g, (a === 'dpass' ? `ЗАЧЁТ ${id} ${g}/10` : `ДОРАБОТАТЬ ${id}`) + (com ? ' — ' + com : ''), 'Денис'); save();
-      if (gained > 0) celebrate('+' + gained + ' XP', 'Денис поставил зачёт. ' + (com || 'Так держать.')); else { toast('Отмечено: доработать'); openTask(id); }
-      break;
-    }
-    case 'verdict': applyVerdict(); break;
+    case 'tstep': case 'tcrit': { const t = T(id), f = a === 'tstep' ? 'steps' : 'crit'; t[f] = t[f] || []; t[f][+b.dataset.k] = !t[f][+b.dataset.k]; b.classList.toggle('on'); save(); updDone(id); break; }
+    case 'tdone': finishTask(id); break;
     case 'report': { const ok = await copy(progressReport()); toast(ok ? 'Сводка скопирована' : 'Не удалось скопировать'); break; }
     case 'shelf': shelfMode = b.dataset.m; render(); break;
-    case 'look': {
-      const p = b.dataset.p;
-      S.look[p] = +b.dataset.i;
-      save(); applyLook(); render(); break;
-    }
+    case 'look': S.look[b.dataset.p] = +b.dataset.i; save(); applyLook(); render(); break;
     case 'remind': { const v = document.getElementById('remIn').value || '10:00'; S.remind = v; S.remindSet = true; save(); download('idt-start-napominanie.ics', icsFile(v), 'text/calendar'); toast('Открой файл — событие добавится в календарь'); break; }
     case 'export': { const code = await packState(); const ok = await copy(code); toast(ok ? 'Код скопирован. Вставь его на другом устройстве' : 'Не удалось скопировать'); break; }
     case 'exportfile': download('idt-start-progress-' + today() + '.txt', await packState(), 'text/plain'); break;
@@ -954,10 +894,9 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'shelfIn') { shelfQ = e.target.value; const pos = e.target.selectionStart; render(); const f = document.getElementById('shelfIn'); f.focus(); f.setSelectionRange(pos, pos); return; }
   if (e.target.id === 'ansIn' || e.target.id === 'linkIn') {
-    const sub = document.getElementById('subBtn'); if (!sub) return;
-    const id = sub.dataset.id, t = T(id);
-    if (e.target.id === 'ansIn') t.draft = e.target.value; else t.link = e.target.value;
-    save(); updSubmit(id);
+    const t = T(e.target.dataset.id);
+    if (e.target.id === 'ansIn') t.notes = e.target.value; else t.link = e.target.value;
+    save();
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $sheet.classList.contains('on')) closeSheet(); });
