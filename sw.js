@@ -1,5 +1,5 @@
 /* iDT Старт — офлайн-кэш. Меняй версию CACHE при каждом обновлении файлов. */
-const CACHE = 'idt-start-v3';
+const CACHE = 'idt-start-v4';
 const DAYS = Array.from({ length: 20 }, (_, i) => 'days/d' + String(i + 1).padStart(2, '0') + '.js');
 const ASSETS = ['./', 'index.html', 'course.js', 'mascot.js', 'blocks.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...DAYS];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {})))).then(() => self.skipWaiting())); });

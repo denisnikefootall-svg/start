@@ -112,8 +112,6 @@
   .startb::after{ content:""; position:absolute; top:100%; left:50%; margin-left:-7px; border:7px solid transparent; border-top-color:var(--snow) }
   @keyframes hov{ 50%{ transform:translate(-50%,-3px) } }
   .pnode .side{ position:absolute; top:-6px; pointer-events:none }
-  .pnode .badge{ position:absolute; top:-6px; right:-8px; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:var(--snow); color:var(--onyx); font-size:11px; font-weight:800; display:grid; place-items:center }
-  .pnode .badge.l{ background:var(--lime) }
   .pcap{ position:absolute; top:70px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:11px; color:var(--mute); font-weight:600 }
 
   /* ── Полка ── */
@@ -144,7 +142,6 @@
   nav.tabs button{ padding:8px 0 6px; font-size:10.5px; font-weight:600; color:var(--mute); display:grid; justify-items:center; gap:4px; position:relative }
   nav.tabs svg{ width:23px; height:23px }
   nav.tabs button.on{ color:var(--snow) } nav.tabs button.on svg{ color:var(--lime) }
-  nav.tabs .badge{ position:absolute; top:3px; left:calc(50% + 6px); min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--lime); color:var(--onyx); font-size:11px; font-weight:800; display:grid; place-items:center }
 
   /* ── Лист урока ── */
   .sheet{ position:fixed; inset:0; z-index:40; background:var(--onyx); overflow-y:auto; transform:translateY(100%); transition:transform .42s var(--ease); -webkit-overflow-scrolling:touch }
@@ -172,13 +169,6 @@
   .recap{ list-style:none; counter-reset:t; display:grid; gap:12px; margin:8px 0 10px }
   .recap li{ counter-increment:t; display:grid; grid-template-columns:32px 1fr; gap:8px; font-size:15.5px }
   .recap li::before{ content:counter(t,decimal-leading-zero); font-family:'Anton',Impact,sans-serif; font-size:19px; color:var(--lime); line-height:1.2 }
-  .taskbox{ padding:16px; border-radius:18px; background:var(--panel); border:1px solid var(--hair); font-size:15.5px }
-  .crit{ display:grid; gap:2px; margin:8px 0 14px }
-  .crit button{ display:flex; gap:12px; align-items:flex-start; text-align:left; padding:9px 0; font-size:15px }
-  .crit .box{ width:24px; height:24px; border-radius:8px; border:2px solid var(--mute); flex:none; display:grid; place-items:center; font-weight:800; font-size:12px; color:var(--onyx); margin-top:1px }
-  .crit .on .box{ background:var(--lime); border-color:var(--lime) } .crit .on .box::after{ content:"✓" }
-  .verdict{ margin-top:12px; padding:14px 16px; border-radius:16px; border:1px solid var(--hair); font-size:14.5px; white-space:pre-wrap }
-  .verdict.pass{ border-color:var(--lime) }
   .grades{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px }
   .grades button{ padding:11px 0; border-radius:12px; background:var(--panel2); font-weight:800 } .grades button.on{ background:var(--lime); color:var(--onyx) }
   .repbox{ margin-top:14px; background:var(--panel); border:1px solid var(--hair); border-radius:16px; overflow:hidden }
@@ -349,12 +339,12 @@ const KEY = 'idt-start-v1';
 const C = window.COURSE, DAYS = window.DAYS || {};
 const DAY = {};   // id → { ...карта, ...контент, week }
 C.weeks.forEach(w => w.days.forEach(d => DAY[d.id] = Object.assign({ week: w.n }, d, { c: DAYS[d.id] || null })));
-const KINDS = [['th', 'Теория', 'theory'], ['qz', 'Интерактив', 'quiz'], ['ai', 'ИИ-лаборатория', 'ai'], ['task', 'Практика', 'task']];
+// День: теория → ИИ-лаборатория → тест дня. Домашних заданий нет
+const KINDS = [['th', 'Теория', 'theory'], ['ai', 'ИИ-лаборатория', 'ai'], ['qz', 'Тест дня', 'quiz']];
 // Линейный путь узлов
 const NODES = [];
 C.weeks.forEach(w => {
   w.days.forEach(d => KINDS.forEach(([k]) => NODES.push({ key: d.id + ':' + k, day: d.id, kind: k, week: w.n })));
-  NODES.push({ key: w.project.id, kind: 'proj', week: w.n, proj: w.project });
   NODES.push({ key: 'T' + w.n, kind: 'test', week: w.n });
 });
 NODES.push({ key: 'EX', kind: 'exam', week: 4 });
@@ -378,9 +368,6 @@ const ICON = {
   th: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h13v-3"/></svg>',
   qz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
   ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
-  task: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>',
-  proj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 13h18M10 13v3h4v-3M5 9V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg>',
-  exam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>',
   test: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -426,19 +413,15 @@ function load(){
 let S = load();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const P = id => (S.prog[id] = S.prog[id] || {});
-const T = id => (P(id).task = P(id).task || {});
 const dayRec = d => (S.days[d] = S.days[d] || { act: 0, warm: false });
 function applyLook(){
   const h = HAIR[S.look.hair] || HAIR[0], k = SKIN[S.look.skin] || SKIN[0];
   Object.assign(MASCOT_COLORS, { R: h[1], H: h[2], A: h[3], h: h[4], S: k[1], B: k[2] });
 }
 
-const taskDone = id => { const t = S.prog[id] && S.prog[id].task; return !!(t && (t.done || t.sub)); };
 function nodeDone(n){
   if (n.kind === 'test') return !!(S.tests[n.week] && S.tests[n.week].passed);
   if (n.kind === 'exam') return !!(S.tests.ex && S.tests.ex.passed);
-  if (n.kind === 'proj') return taskDone(n.key);
-  if (n.kind === 'task') return taskDone(n.day);
   return !!(S.prog[n.day] && S.prog[n.day][n.kind]);
 }
 const unlockedIdx = i => i === 0 || nodeDone(NODES[i - 1]);
@@ -481,13 +464,12 @@ function mascotLine(){
   if (!S.hello) return 'Привет, я Мини-Влада. За 4 недели разберёмся, как устроен маркетинг и как заставить ИИ работать на тебя. Начнём с первого шага.';
   if (!node) return 'Курс пройден и экзамен сдан. Теперь ты маркетолог, который дружит с ИИ. Горжусь.';
   if (!fire && n) return `Серия ${n} ${plural(n, 'день', 'дня', 'дней')}. Даже разминка на 3 минуты её сохранит.`;
-  if (!fire && isWeekend(t)) return node.kind === 'proj' ? 'Выходной — лучшее время для проекта недели. Или отдохни, серия не сгорит.' : 'Выходной. Отдохни или пройди шаг, если есть настроение.';
+  if (!fire && isWeekend(t)) return 'Выходной. Отдохни или пройди шаг, если есть настроение.';
   if (node.kind === 'exam') return 'Итоговый экзамен: 30 вопросов по всему курсу. Нужно 80%. Ты к этому шла месяц.';
-  if (node.kind === 'proj') return 'Проект недели: соберём всё, что узнали, в одну работу. Без спешки.';
   if (node.kind === 'test') return 'Контрольная недели: 15 вопросов, нужно 80%. Ошибки потом вернутся в разминке.';
   if (node.kind === 'qz') return 'Тест дня: нужно 70%. Не вышло — перечитай теорию и пересдай, вопросы перемешаются.';
   const d = DAY[curDayId()], ph = d && d.c && d.c.mascot;
-  if (ph && node.day) return node.kind === 'th' ? ph[0] : node.kind === 'task' ? ph[2] : ph[1];
+  if (ph && node.day) return node.kind === 'th' ? ph[0] : ph[1];
   return fire ? 'Сегодня ты уже молодец. Продолжим?' : 'Начнём день?';
 }
 
@@ -502,7 +484,7 @@ function render(){
 }
 function header(){
   const n = streak(), node = curNode();
-  const where = !node ? 'КУРС ПРОЙДЕН' : node.kind === 'exam' ? 'ИТОГОВЫЙ ЭКЗАМЕН' : node.kind === 'test' ? `НЕДЕЛЯ ${node.week} · КОНТРОЛЬНАЯ` : node.kind === 'proj' ? `НЕДЕЛЯ ${node.week} · ПРОЕКТ` : `ДЕНЬ ${dayNum(node.day)} ИЗ 20`;
+  const where = !node ? 'КУРС ПРОЙДЕН' : node.kind === 'exam' ? 'ИТОГОВЫЙ ЭКЗАМЕН' : node.kind === 'test' ? `НЕДЕЛЯ ${node.week} · КОНТРОЛЬНАЯ` : `ДЕНЬ ${dayNum(node.day)} ИЗ 20`;
   return `<div class="top"><span class="kick">iDT СТАРТ · ${where}</span><span class="pills"><span class="pill ${isFire(today()) ? '' : 'off'}">${ICON.fire}${n}</span><span class="pill">${ICON.gem}${S.xp}</span></span></div>`;
 }
 const ringSVG = (done, total) => { const r = 24, c = 2 * Math.PI * r; return `<div class="ring"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="${r}"/><circle class="fg" cx="29" cy="29" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - done / total)).toFixed(1)}"/></svg><b>${done}/${total}</b></div>`; };
@@ -513,15 +495,14 @@ function stepState(n){
   if (i === curIdx()) return 'cur';
   return unlockedIdx(i) ? 'cur' : 'lock';
 }
-function minsOf(n){ const d = n.day && DAY[n.day]; const c = d && d.c; if (n.kind === 'th') return (c && c.theory.min) || 60; if (n.kind === 'qz') return 15; if (n.kind === 'ai') return (c && c.ai.min) || 40; if (n.kind === 'task') return (c && c.task.min) || 90; if (n.kind === 'proj') return n.proj.min; if (n.kind === 'exam') return 40; return 20; }
+function minsOf(n){ const d = n.day && DAY[n.day]; const c = d && d.c; if (n.kind === 'th') return (c && c.theory.min) || 60; if (n.kind === 'qz') return 15; if (n.kind === 'ai') return (c && c.ai.min) || 40; if (n.kind === 'exam') return 40; return 20; }
 function nodeTitle(n){
-  if (n.kind === 'proj') return 'Проект: ' + n.proj.t;
   if (n.kind === 'test') return `Контрольная недели ${n.week} · ${TEST_N} вопросов`;
   if (n.kind === 'exam') return `Итоговый экзамен · ${EXAM_N} вопросов`;
   const d = DAY[n.day], c = d.c;
-  return n.kind === 'th' ? (c ? c.theory.t : d.t) : n.kind === 'qz' ? `Тест дня · ${dayQs(n.day).length} вопросов` : n.kind === 'ai' ? (c ? c.ai.t : d.ai) : (c ? c.task.t : 'Практика');
+  return n.kind === 'th' ? (c ? c.theory.t : d.t) : n.kind === 'qz' ? `Тест дня · ${dayQs(n.day).length} вопросов` : (c ? c.ai.t : d.ai);
 }
-const kindName = k => ({ th: 'Теория', qz: 'Тест дня', ai: 'ИИ-лаборатория', task: 'Практика', proj: 'Проект недели', test: 'Контрольная', exam: 'Экзамен' })[k];
+const kindName = k => ({ th: 'Теория', qz: 'Тест дня', ai: 'ИИ-лаборатория', test: 'Контрольная', exam: 'Экзамен' })[k];
 
 function vToday(){
   const n = streak(), t = today(), fire = isFire(t);
@@ -533,12 +514,12 @@ function vToday(){
   else if (!node.day) {
     const list = NODES.filter(x => x.week === node.week && !x.day), done = list.filter(nodeDone).length;
     const w = C.weeks[node.week - 1];
-    plan = `<div class="card plan"><div class="head">${ringSVG(done, list.length)}<div><span class="kick">Финал недели ${w.n}</span><p class="anton">${esc(w.t)}</p></div></div>${list.map(stepRow).join('')}<div style="height:14px"></div><button class="btn lime" data-act="node" data-key="${node.key}">${node.kind === 'proj' ? 'К проекту' : node.kind === 'exam' ? 'К экзамену' : 'К контрольной'}</button></div>`;
+    plan = `<div class="card plan"><div class="head">${ringSVG(done, list.length)}<div><span class="kick">Финал недели ${w.n}</span><p class="anton">${esc(w.t)}</p></div></div>${list.map(stepRow).join('')}<div style="height:14px"></div><button class="btn lime" data-act="node" data-key="${node.key}">${node.kind === 'exam' ? 'К экзамену' : 'К контрольной'}</button></div>`;
   } else {
     const list = NODES.filter(x => x.day === did), done = list.filter(nodeDone).length;
     const total = list.reduce((a, x) => a + minsOf(x), 0);
-    plan = `<div class="card plan"><div class="head">${ringSVG(done, 4)}<div><span class="kick">День ${dayNum(did)} · ~${String(Math.round(total / 60 * 2) / 2).replace('.', ',')} ч</span><p class="anton">${esc(d.t)}</p></div></div>${list.map(stepRow).join('')}<div style="height:14px"></div>
-      <button class="btn lime" data-act="node" data-key="${node.key}">${done ? 'Продолжить' : 'Начать день'} · ${kindName(node.kind).toLowerCase()}</button></div>`;
+    plan = `<div class="card plan"><div class="head">${ringSVG(done, list.length)}<div><span class="kick">День ${dayNum(did)} · ~${String(Math.round(total / 60 * 2) / 2).replace('.', ',')} ч</span><p class="anton">${esc(d.t)}</p></div></div>${list.map(stepRow).join('')}<div style="height:14px"></div>
+      <button class="btn lime" data-act="node" data-key="${node.key}">${done ? 'Продолжить' : 'Начать день'} · ${(node.kind === 'ai' ? 'ИИ-лаборатория' : kindName(node.kind).toLowerCase())}</button></div>`;
   }
   const warmDone = S.days[t] && S.days[t].warm, mc = (S.miss || []).length;
   return header() + `
@@ -571,7 +552,6 @@ function vPath(){
     wn.forEach(n => {
       const i = NODES.indexOf(n);
       if (n.day && n.day !== lastDay) { lastDay = n.day; html += `<div class="dlabel"><span>День ${dayNum(n.day)} · <b>${esc(DAY[n.day].t)}</b></span></div>`; }
-      if (n.kind === 'proj') html += `<div class="dlabel"><span>Суббота · <b>Проект недели</b></span></div>`;
       if (n.kind === 'exam') html += `<div class="dlabel"><span>Финал · <b>Итоговый экзамен</b></span></div>`;
       const st = stepState(n), x = OFF[z++ % OFF.length], isCur = i === cur;
       const cls = st === 'done' ? 'done' : isCur ? 'cur' : '';
@@ -617,8 +597,7 @@ function vShelf(){
 function vMe(){
   const n = streak(), lv = level(), inLv = S.xp % XP_LVL;
   const ids = Object.keys(DAY);
-  const daysDone = ids.filter(id => taskDone(id)).length;
-  const practice = ids.concat(C.weeks.map(w => w.project.id)).filter(taskDone).length;
+  const daysDone = ids.filter(id => S.prog[id] && S.prog[id].qz).length;
   const pcts = ids.map(id => S.prog[id] && S.prog[id].qzPct).filter(x => x != null);
   const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + '%' : '—';
   const tests = [1, 2, 3, 4].filter(w => S.tests[w] && S.tests[w].passed).length;
@@ -634,7 +613,6 @@ function vMe(){
       <div class="card"><b>${tests}<small class="muted" style="font-size:16px">/4</small></b><span>контрольных сдано</span></div>
       <div class="card"><b>${S.tests.ex ? S.tests.ex.best + '%' : '—'}</b><span>итоговый экзамен</span></div>
       <div class="card"><b>${(S.miss || []).length}</b><span>ошибок на повторе</span></div>
-      <div class="card"><b>${practice}<small class="muted" style="font-size:16px">/24</small></b><span>практик и проектов</span></div>
       <div class="card"><b>${S.xp}</b><span>XP всего</span></div>
     </div>
     <h2 class="kick">5 недель огня</h2>
@@ -668,12 +646,10 @@ function openNode(key){
   if (!S.hello) { S.hello = true; save(); }
   if (n.kind === 'test') return startQuiz('test', testQuestions(n.week), { week: n.week });
   if (n.kind === 'exam') return startQuiz('exam', examQuestions(), {});
-  if (n.kind === 'proj') return openTask(n.key);
   const d = DAY[n.day];
   if (!d.c) return toast('Этот урок ещё готовится');
   if (n.kind === 'th' || n.kind === 'ai') return openSection(n.day, n.kind, 0);
-  if (n.kind === 'qz') return startQuiz('day', dayTest(n.day), { day: n.day });
-  return openTask(n.day);
+  return startQuiz('day', dayTest(n.day), { day: n.day });
 }
 
 // Теория и ИИ-лаборатория листаются экранами по подзаголовкам
@@ -692,12 +668,12 @@ function openSection(dayId, kind, c){
 function finishSection(){
   const { day: id, kind, ok } = SEC, d = DAY[id], p = P(id), first = !p[kind];
   if (first) { p[kind] = true; addXP(20 + ok * 2); activity(); } save();
-  const next = kind === 'th' ? 'qz' : 'task';
+  const next = kind === 'th' ? 'ai' : 'qz';
   const recap = kind === 'th' && d.c.recap ? `<h2 class="kick">Коротко · запомни</h2><ol class="recap">${d.c.recap.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>` : '';
-  const ph = d.c.mascot && d.c.mascot[kind === 'th' ? 1 : 2];
+  const ph = kind === 'th' ? d.c.mascot && d.c.mascot[1] : 'Теперь тест дня: вопросы по теории и ИИ-лаборатории. Нужно 70%.';
   SEC = null;
   openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', 'cheer')}<div class="big">${kind === 'th' ? 'ТЕОРИЯ' : 'ИИ-ЛАБА'}<br><em>${first ? '+' + (20 + ok * 2) + ' XP' : 'ПОВТОРЕНО'}</em></div>${ph ? `<p class="muted">${esc(ph)}</p>` : ''}</div>${recap}
-    <div class="grow"></div><div class="stack" style="margin-top:20px"><button class="btn lime" data-act="node" data-key="${id}:${next}">${next === 'qz' ? `К тесту дня · ${dayQs(id).length} вопросов →` : 'К практике →'}</button><button class="btn ghost" data-act="close">Позже</button></div>`);
+    <div class="grow"></div><div class="stack" style="margin-top:20px"><button class="btn lime" data-act="node" data-key="${id}:${next}">${next === 'qz' ? `К тесту дня · ${dayQs(id).length} вопросов →` : 'В ИИ-лабораторию →'}</button><button class="btn ghost" data-act="close">Позже</button></div>`);
   haptic('success');
 }
 function reward(ok){ if (SEC && ok) SEC.ok++; haptic(ok ? 'success' : 'error'); }
@@ -739,10 +715,10 @@ function finishQuiz(){
   const pc = Math.round(ok / qs.length * 100);
   if (kind === 'day') {
     const p = P(meta.day); p.qzPct = Math.max(p.qzPct || 0, pc); activity();
-    if (pc < DAY_PASS && !p.qz) return failScreen(pc, DAY_PASS, meta.day + ':qz', 'Загляни в теорию дня ещё раз — вопросы будут в другом порядке.');
+    if (pc < DAY_PASS && !p.qz) return failScreen(pc, DAY_PASS, meta.day + ':qz', 'Загляни в теорию и ИИ-лабораторию дня ещё раз — вопросы будут в другом порядке.');
     const first = !p.qz; if (first) { p.qz = true; addXP(ok * 5); } save();
     return openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', pc >= 90 ? 'cheer' : 'happy')}<div class="big">${pc}%<br><em>${first ? '+' + ok * 5 + ' XP' : 'ПОВТОРЕНО'}</em></div><p class="muted">${ok} из ${qs.length} верно. ${pc === 100 ? 'Без единой ошибки. Это уровень.' : pc >= 85 ? 'Отлично. Ошибки ушли в разминку — повторим их завтра.' : 'Тест сдан. Ошибки ушли в разминку, там закрепим.'}</p></div>
-      <div class="grow"></div><div class="stack"><button class="btn lime" data-act="node" data-key="${meta.day}:ai">В ИИ-лабораторию →</button><button class="btn ghost" data-act="node" data-key="${meta.day}:qz">Пройти ещё раз</button></div>`);
+      <div class="grow"></div><div class="stack">${(n => n ? `<button class="btn lime" data-act="node" data-key="${n.key}">${n.kind === 'test' ? 'К контрольной недели →' : 'Следующий день →'}</button>` : '')(NODES[NODES.findIndex(x => x.key === meta.day + ':qz') + 1])}<button class="btn ghost" data-act="node" data-key="${meta.day}:qz">Пройти ещё раз</button></div>`);
   }
   if (kind === 'warm') {
     const d = dayRec(today()), first = !d.warm; d.warm = true; if (first) addXP(10); activity();
@@ -757,45 +733,6 @@ function finishQuiz(){
   }
 }
 
-/* ── Практика и проекты: самостоятельная работа без сдачи на проверку ── */
-function taskDef(id){
-  if (id[0] === 'P') { const w = C.weeks.find(x => x.project.id === id), p = w.project; return { id, kind: 'proj', title: p.t, x: p.x, steps: p.steps, crit: p.crit, out: 'Документ со всеми пунктами — удобно в Google Доке или Notion', min: p.min, help: null, label: 'Проект недели ' + w.n }; }
-  const d = DAY[id], t = d.c.task; return { id, kind: 'task', title: t.t, x: t.x, steps: t.steps, crit: t.crit, out: t.out, min: t.min, help: t.help, label: 'День ' + dayNum(id) + ' · практика' };
-}
-function openTask(id){
-  const def = taskDef(id), t = T(id), done = taskDone(id);
-  t.crit = t.crit || []; t.steps = t.steps || [];
-  SEC = null; setBlocks(def.help ? [{ t: 'prompt', title: 'ИИ-помощник для этой практики', x: def.help, note: 'Он подскажет и найдёт слабые места, но делать будешь ты — так навык и появляется.' }] : []);
-  const steps = def.steps.map((s, k) => `<button class="${t.steps[k] ? 'on' : ''}" data-act="tstep" data-id="${id}" data-k="${k}"><span class="box"></span><span>${esc(s)}</span></button>`).join('');
-  const crit = def.crit.map((c, k) => `<button class="${t.crit[k] || done ? 'on' : ''}" data-act="tcrit" data-id="${id}" data-k="${k}"><span class="box"></span><span>${esc(c)}</span></button>`).join('');
-  openSheet(sbar(done ? 1 : .75, '') + `<span class="kick">${esc(def.label)} · ~${def.min} мин${done ? ' · выполнено' : ''}</span><h1 class="anton stitle" style="font-size:36px">${esc(def.title)}</h1>
-    <div class="taskbox">${md(def.x)}</div>
-    <h2 class="kick">Шаги</h2><div class="crit">${steps}</div>
-    ${def.help ? renderRange(0, 1) : ''}
-    <h2 class="kick">Результат</h2><p class="small" style="margin-bottom:10px">${esc(def.out)}</p>
-    <div class="stack"><textarea class="field" id="ansIn" data-id="${id}" placeholder="Мои заметки и выводы — сохраняются сами. Можно вставить текст из Google Дока">${esc(t.notes ?? t.draft ?? (t.sub && t.sub.text) ?? '')}</textarea>
-    <input class="field" id="linkIn" data-id="${id}" placeholder="Ссылка на документ, таблицу или Canva — чтобы не потерять" value="${esc(t.link ?? (t.sub && t.sub.link) ?? '')}"></div>
-    <h2 class="kick">Чек-лист · проверь себя сама</h2><div class="crit">${crit}</div>
-    <div class="grow"></div><div style="height:10px"></div>
-    ${done ? `<button class="btn ghost" data-act="close">Закрыть</button>` : `<button class="btn lime" data-act="tdone" data-id="${id}" id="doneBtn">Практика выполнена</button><p class="small muted" style="text-align:center;margin-top:10px" id="doneHint"></p>`}`);
-  updDone(id);
-}
-function updDone(id){
-  const b = document.getElementById('doneBtn'); if (!b) return;
-  const def = taskDef(id), t = T(id), all = def.crit.every((_, k) => t.crit[k]);
-  b.disabled = !all;
-  document.getElementById('doneHint').textContent = all ? 'Отлично. Отмечай и иди дальше' : 'Пройди чек-лист: отметь пункты, которые выполнила';
-}
-function finishTask(id){
-  const def = taskDef(id), t = T(id);
-  if (t.done) return closeSheet();
-  t.done = true; t.doneAt = today();
-  const xp = def.kind === 'proj' ? 60 : 40; addXP(xp); activity(); save();
-  const nextI = NODES.findIndex(n => n.key === (def.kind === 'proj' ? id : id + ':task')) + 1, next = NODES[nextI];
-  openSheet(sbar(1, '') + `<div class="doneface">${mascotSVG('wbig', 'cheer')}<div class="big">${def.kind === 'proj' ? 'ПРОЕКТ' : 'ДЕНЬ ' + dayNum(id)}<br><em>+${xp} XP</em></div><p class="muted">${def.kind === 'proj' ? 'Проект недели готов. Осталась контрольная.' : 'День пройден целиком. Заметки сохранены в карточке практики.'}</p></div>
-    <div class="grow"></div><div class="stack">${next ? `<button class="btn lime" data-act="node" data-key="${next.key}">${next.kind === 'test' ? 'К контрольной →' : next.kind === 'proj' ? 'К проекту недели →' : 'Следующий день →'}</button>` : ''}<button class="btn ghost" data-act="close">На сегодня всё</button></div>`);
-  haptic('success');
-}
 async function copy(text){
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
   try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch (e) { return false; }
@@ -805,12 +742,12 @@ function progressReport(){
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(today(), -i)).reverse().map(d => `${d}: ${isFire(d) ? 'занималась' : '—'}`);
   return `СВОДКА iDT СТАРТ · ${today()} · ${C.student}
 Серия: ${streak()} (рекорд ${S.best}) · XP ${S.xp} · уровень ${level() + 1} (${LEVELS[Math.min(level(), LEVELS.length - 1)]})
-Сейчас: ${node ? (node.day ? 'день ' + dayNum(node.day) + ', ' + kindName(node.kind).toLowerCase() : kindName(node.kind).toLowerCase() + (node.kind === 'exam' ? '' : ' недели ' + node.week)) : 'курс пройден'}
+Сейчас: ${node ? (node.day ? 'день ' + dayNum(node.day) + ', ' + (node.kind === 'ai' ? 'ИИ-лаборатория' : kindName(node.kind).toLowerCase()) : (node.kind === 'ai' ? 'ИИ-лаборатория' : kindName(node.kind).toLowerCase()) + (node.kind === 'exam' ? '' : ' недели ' + node.week)) : 'курс пройден'}
 Тесты дня: ${Object.keys(DAY).filter(id => S.prog[id] && S.prog[id].qzPct != null).map(id => id + ' ' + S.prog[id].qzPct + '%').join(', ') || 'нет'}
 Контрольные: ${[1, 2, 3, 4].filter(w => S.tests[w]).map(w => 'нед.' + w + ' ' + S.tests[w].best + '%' + (S.tests[w].passed ? ' ✓' : '')).join(', ') || 'нет'}
 Экзамен: ${S.tests.ex ? S.tests.ex.best + '%' + (S.tests.ex.passed ? ' ✓' : '') : 'ещё впереди'}
 Ошибок на повторе: ${(S.miss || []).length}
-Практик выполнено: ${Object.keys(DAY).concat(C.weeks.map(w => w.project.id)).filter(taskDone).length} из 24
+Дней пройдено: ${Object.keys(DAY).filter(id => S.prog[id] && S.prog[id].qz).length} из 20
 
 Последние 7 дней:
 ${last7.join('\n')}`;
@@ -844,7 +781,7 @@ function icsFile(time){
   const [h, m] = time.split(':'), d = parse(today()); d.setDate(d.getDate() + 1);
   const dt = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(h) + pad(m) + '00';
   const now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//iDT//Start//RU', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:idt-start-' + Date.now() + '@idt', 'DTSTAMP:' + now, 'DTSTART:' + dt, 'DURATION:PT3H', 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA',
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//iDT//Start//RU', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:idt-start-' + Date.now() + '@idt', 'DTSTAMP:' + now, 'DTSTART:' + dt, 'DURATION:PT2H', 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA',
     'SUMMARY:Урок iDT Старт', 'DESCRIPTION:Мини-Влада ждёт: урок дня по маркетингу и ИИ. ' + location.href.split('#')[0], 'URL:' + location.href.split('#')[0],
     'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Пора на урок iDT Старт', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
@@ -875,8 +812,6 @@ document.addEventListener('click', async e => {
     }
     case 'seqreset': Q.seq = []; drawQ(); break;
     case 'qnext': nextQ(); break;
-    case 'tstep': case 'tcrit': { const t = T(id), f = a === 'tstep' ? 'steps' : 'crit'; t[f] = t[f] || []; t[f][+b.dataset.k] = !t[f][+b.dataset.k]; b.classList.toggle('on'); save(); updDone(id); break; }
-    case 'tdone': finishTask(id); break;
     case 'report': { const ok = await copy(progressReport()); toast(ok ? 'Сводка скопирована' : 'Не удалось скопировать'); break; }
     case 'shelf': shelfMode = b.dataset.m; render(); break;
     case 'look': S.look[b.dataset.p] = +b.dataset.i; save(); applyLook(); render(); break;
@@ -893,11 +828,6 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'shelfIn') { shelfQ = e.target.value; const pos = e.target.selectionStart; render(); const f = document.getElementById('shelfIn'); f.focus(); f.setSelectionRange(pos, pos); return; }
-  if (e.target.id === 'ansIn' || e.target.id === 'linkIn') {
-    const t = T(e.target.dataset.id);
-    if (e.target.id === 'ansIn') t.notes = e.target.value; else t.link = e.target.value;
-    save();
-  }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $sheet.classList.contains('on')) closeSheet(); });
 
